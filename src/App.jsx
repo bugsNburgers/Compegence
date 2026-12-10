@@ -37,7 +37,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>posts</h1>
+      <h1>Posts</h1>
       <label>
         Search by title
         <input
