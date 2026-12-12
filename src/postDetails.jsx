@@ -7,12 +7,22 @@ export default function PostDetails() {
   const [post, setPost] = useState(null);
   const [author, setAuthor] = useState(null);
   const [comments, setComment] = useState([]);
+  const [error,setError] = useState([]);
 
   useEffect(() => {
     async function loadPost() {
       const response = await fetch(
         `https://jsonplaceholder.typicode.com/posts/${postId}`
       );
+
+      if (response.status === 404)
+      { setError({postId, message : 'post not found'});
+       return;
+      }
+
+      if(!response.ok){
+        throw new Error('couldnt load this post')
+      }
       const data = await response.json();
       setPost(data);
 

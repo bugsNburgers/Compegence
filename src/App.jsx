@@ -30,10 +30,28 @@ export default function App() {
   }, []);
 
   const [search, setSearch] = useState('');
+  const [sortOrder,setSortOrder] = useState('default');
+  const [authId, setAuthId] = useState('');
   const query = search.trim().toLowerCase();
-  const matchingPosts = posts.filter((post) =>
-    post.title.toLowerCase().includes(query)
+  const matchingPosts = posts.filter((post) => {
+    const author = users.find((user) => user.id === post.userId);
+
+    return (
+      post.title.toLowerCase().includes(query) ||
+      post.body.toLowerCase().includes(query) ||
+      author?.name.toLowerCase().includes(query)
+    );
+  });
+
+  const visiblePosts = matchingPosts.filter(
+    (post) => authId === '' || post.userId === Number(authId)
   );
+  if (sortOrder === 'asc') {
+    visiblePosts.sort((a,b) => a.title.localeCompare(b.title));
+  }
+  else if (sortOrder === 'desc'){
+    visiblePosts.sort((a,b) => b.title.localeCompare(a.title));
+  }
 
   return (
     <main>
@@ -45,8 +63,29 @@ export default function App() {
           onChange={(event) => setSearch(event.target.value)}
         />
       </label>
+      <label>
+        Filter by Author:  
+        <select value={authId} onChange={(e) => setAuthId(e.target.value)}>
+          <option value=""> All Authors </option>
+          {users.map((user) => (
+            <option key={user.id} value={user.id}>
+              {' '}
+              {user.name}{' '}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label> 
+        Sort by title:
+        <select value={sortOrder} onChange = {(e) => setSortOrder(e.target.value)}>
+          <option value = 'default'> Default order </option>
+          <option value = 'asc' > A-Z </option>
+          <option value = 'desc' > Z-A </option>
+        </select>
+      </label>
 
-      {matchingPosts.map((post) => {
+
+      {visiblePosts.map((post) => {
         const author = users.find((user) => user.id === post.userId);
 
         return (
